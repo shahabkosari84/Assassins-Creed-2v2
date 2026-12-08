@@ -1,0 +1,19 @@
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const intro=$('#intro');window.addEventListener('load',()=>setTimeout(()=>intro.classList.add('done'),1550));
+const topbar=$('.topbar');window.addEventListener('scroll',()=>topbar.classList.toggle('scrolled',scrollY>35));
+const menu=$('#menuBtn'),nav=$('#nav');menu.addEventListener('click',()=>nav.classList.toggle('open'));$$('nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+$('#themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');$('#themeBtn').textContent=document.body.classList.contains('light')?'☼':'◐'});
+// Ambient sound is synthesized locally; no external audio file or network request.
+let audioCtx=null,oscillators=[],soundOn=false;function ambient(){if(soundOn){oscillators.forEach(o=>{try{o.stop()}catch(e){}});oscillators=[];soundOn=false;$('#soundBtn').textContent='♫';return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();const master=audioCtx.createGain();master.gain.value=.035;master.connect(audioCtx.destination);[55,82.4,110].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=i===1?'triangle':'sine';o.frequency.value=f;g.gain.value=[.5,.2,.12][i];o.connect(g);g.connect(master);o.start();oscillators.push(o)});soundOn=true;$('#soundBtn').textContent='♫̸'}$('#soundBtn').addEventListener('click',ambient);
+// Cursor aura and restrained 3D tilt.
+const glow=$('#glow'),visual=$('.hero-image-frame');window.addEventListener('pointermove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';if(innerWidth>700){const x=(e.clientX/innerWidth-.5)*9,y=(e.clientY/innerHeight-.5)*-7;visual.style.transform=`rotateY(${-12+x}deg) rotateZ(${-2+y*.2}deg) translateZ(12px)`}});
+// Reveal sections on entry.
+$$('.section-head,.dossier-layout,.quote-band,.origin-grid,.time-card,.city-explorer,.legacy-copy,.legacy-visual').forEach(el=>el.classList.add('reveal'));
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});$$('.reveal').forEach(el=>observer.observe(el));
+// Timeline focus.
+$$('.time-card').forEach(card=>card.addEventListener('click',()=>{$$('.time-card').forEach(c=>c.classList.remove('active'));card.classList.add('active')}));
+// City archive selector.
+const cities={florence:{title:'فلورانس',meta:'TUSCANY / 1476',coord:'43.7696° N — 11.2558° E',image:'ezio-01.webp',text:'شهری از گنبدها، خاندان‌های قدرتمند و رازهایی که پشت دیوارهای سنگی پنهان شده‌اند؛ جایی که داستان اتزیو آغاز شد.'},venice:{title:'ونیز',meta:'VENETO / 1481',coord:'45.4408° N — 12.3155° E',image:'ezio-05.webp',text:'هزارتویی از کانال‌ها و پل‌ها؛ شهری که هر پنجره‌اش می‌تواند پناهگاه یا تهدیدی در دل مه باشد.'},rome:{title:'رم',meta:'LAZIO / 1499',coord:'41.9028° N — 12.4964° E',image:'ezio-04.webp',text:'مرکز قدرت و نفوذ؛ جایی که ردپای دشمنان در سایه بناهای باشکوه و دیوارهای واتیکان گم می‌شود.'}};
+$$('.city-tab').forEach(btn=>btn.addEventListener('click',()=>{const c=cities[btn.dataset.city];$$('.city-tab').forEach(b=>b.classList.toggle('active',b===btn));const img=$('#cityImage');img.style.opacity=0;setTimeout(()=>{img.src=c.image;img.alt=c.title;$('#cityTitle').textContent=c.title;$('#cityMeta').textContent=c.meta;$('#cityCoord').textContent=c.coord;$('#cityText').textContent=c.text;img.style.opacity=1},220)}));
+// Dossier modal.
+const modal=$('#fileModal');function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}$('#fileBtn').addEventListener('click',()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false')});$('#modalClose').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
